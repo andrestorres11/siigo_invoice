@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # ── Laravel Microservice ─────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: siigo-microservice-app
+    ports:
+      - "8001:80"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=db
+      - DB_DATABASE=siigo_microservice
+      - DB_USERNAME=siigo_user
+      - DB_PASSWORD=secret
+      - CACHE_DRIVER=array
+      - SESSION_DRIVER=file
+      - QUEUE_CONNECTION=sync
+      - SIIGO_USERNAME=${SIIGO_USERNAME:-sandbox@siigoapi.com}
+      - SIIGO_ACCESS_KEY=${SIIGO_ACCESS_KEY}
+      - SIIGO_PARTNER_ID=${SIIGO_PARTNER_ID:-SandboxSiigoApi}
+      - MICROSERVICE_API_KEY=${MICROSERVICE_API_KEY:-dev_key_change_in_prod}
+      - MICROSERVICE_ALLOWED_IPS=127.0.0.1,::1,172.17.0.0/16
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/var/www
+      - /var/www/vendor
+    networks:
+      - siigo-net
+
+  # ── Scheduler ────────────────────────────────────────────
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: siigo-microservice-scheduler
+    command: ["php", "artisan", "schedule:run"]
+    environment:
+      - APP_ENV=local
+      - DB_HOST=db
+      - DB_DATABASE=siigo_microservice
+      - DB_USERNAME=siigo_user
+      - DB_PASSWORD=secret
+      - CACHE_DRIVER=array
+      - SESSION_DRIVER=file
+      - QUEUE_CONNECTION=sync
+    depends_on:
+      - app
+    volumes:
+      - .:/var/www
+      - /var/www/vendor
+    networks:
+      - siigo-net
+    restart: always
+
+  # ── MariaDB ───────────────────────────────────────────────
+  db:
+    image: mariadb:10.11
+    container_name: siigo-microservice-db
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: siigo_microservice
+      MARIADB_USER: siigo_user
+      MARIADB_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - siigo-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - siigo-net
+
+# ── Sin Redis — el token de Siigo se guarda en siigo_token_cache (MariaDB) ──
+
+volumes:
+  siigo-db-data:
+
+networks:
+  siigo-net:
+    driver: bridge
