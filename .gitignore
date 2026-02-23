@@ -1,0 +1,114 @@
+# ==============================================================
+# .gitignore - Siigo Invoice Microservice (Laravel)
+# ==============================================================
+
+# --------------------------------------------------------------
+# DEPENDENCIAS - Nunca subir al repo
+# --------------------------------------------------------------
+/vendor/
+/node_modules/
+
+# --------------------------------------------------------------
+# VARIABLES DE ENTORNO - Contienen credenciales sensibles
+# Siigo API keys, DB passwords, microservice keys, etc.
+# --------------------------------------------------------------
+.env
+.env.backup
+.env.production
+.env.staging
+.env.local
+# Solo se sube .env.example (sin valores reales)
+
+# --------------------------------------------------------------
+# ARCHIVOS COMPILADOS / CACHE DE LARAVEL
+# --------------------------------------------------------------
+/bootstrap/cache/*.php
+/bootstrap/cache/*.json
+
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+
+# Mantener estructura de carpetas con .gitkeep
+!/storage/framework/cache/.gitkeep
+!/storage/framework/sessions/.gitkeep
+!/storage/framework/testing/.gitkeep
+!/storage/framework/views/.gitkeep
+
+# --------------------------------------------------------------
+# LOGS - No subir logs al repo
+# --------------------------------------------------------------
+/storage/logs/*.log
+/storage/logs/*.log.*
+
+# --------------------------------------------------------------
+# UPLOADS / ARCHIVOS GENERADOS
+# --------------------------------------------------------------
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+/public/storage
+/public/hot
+
+# --------------------------------------------------------------
+# DOCKER - Archivos locales de Docker
+# --------------------------------------------------------------
+docker-compose.override.yml
+.docker/
+
+# --------------------------------------------------------------
+# TESTING
+# --------------------------------------------------------------
+.phpunit.result.cache
+coverage/
+.coverage
+
+# --------------------------------------------------------------
+# IDEs Y EDITORES
+# --------------------------------------------------------------
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# --------------------------------------------------------------
+# SISTEMA OPERATIVO
+# --------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# --------------------------------------------------------------
+# COMPOSER
+# --------------------------------------------------------------
+composer.phar
+/vendor/
+
+# --------------------------------------------------------------
+# NPM / FRONTEND (si aplica Angular o assets)
+# --------------------------------------------------------------
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+/public/build/
+/public/mix-manifest.json
+/public/hot
+
+# --------------------------------------------------------------
+# ARCHIVOS TEMPORALES
+# --------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.orig
